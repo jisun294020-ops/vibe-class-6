@@ -51,7 +51,7 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
 
 <section class="tab" id="t-lesson">
   <div class="row" id="periods" style="margin:0 0 12px"></div>
-  <div class="timer"><span id="tname"></span><b id="clock">50:00</b><span class="row" style="margin:0"><button id="tgo">시작</button><button id="treset">처음</button></span></div>
+  <div class="timer"><span id="tname"></span><b id="clock">60:00</b><span class="row" style="margin:0"><button id="tgo">시작</button><button id="treset">처음</button><button id="tlen"></button></span></div>
   <div id="lesson"></div>
 </section>
 
@@ -102,6 +102,11 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
     <label class="f" for="s-g">다음에 고칠 한 가지</label><input type="text" id="s-g" data-k="sg">
   </div>
   <div class="timer"><span id="pname">발표 3분</span><b id="pclock">3:00</b><button id="pgo">발표 시작</button></div>
+  <div class="card"><h3>마무리: 오늘의 소감</h3>
+    <label class="f" for="s-h">오늘 가장 기억에 남는 것</label><textarea id="s-h" data-k="sh" rows="2"></textarea>
+    <div class="row"><button class="pri" id="certBtn">나의 수료 카드 보기</button></div>
+    <div id="cert" hidden style="margin-top:12px;border:4px double var(--p);border-radius:14px;padding:20px;text-align:center"></div>
+    <p class="mu">수료 카드는 화면을 캡처해 간직하세요.</p></div>
   <div class="card"><h3>제출하기</h3>
     <ol><li>[실행] 탭에서 <b>HTML 파일 받기</b></li><li>앱 화면 <b>스크린샷</b> 1장</li><li>게시판에 학년-반-번호, 앱 이름, 발표 글, 스크린샷(또는 파일)을 올리기</li></ol>
     <div class="row"><button class="pri" id="copyCard">발표 글 복사</button><a class="btn" id="board" target="_blank" rel="noopener" hidden>제출 게시판 열기</a></div>
@@ -112,7 +117,7 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
 <section class="tab" id="t-teacher">
   <div class="card"><h2>강사 설정</h2>
     <label class="f" for="start">1교시 시작 시각</label><input type="time" id="start" value="09:00">
-    <p class="mu">50분 수업 + 10분 휴식, 4교시 뒤 점심 50분으로 계산합니다. 학교 시간표와 다르면 교시 버튼만 직접 누르세요.</p>
+    <p class="mu">한 교시를 60분 간격(수업 50분 + 10분)으로, 4교시 뒤 점심 50분으로 계산합니다. 타이머는 60분(총 360분)이 기본이며, 쉬는 시간을 따로 주는 반은 수업 탭에서 50분으로 바꾸세요. 학교 시간표와 다르면 교시 버튼만 직접 누르세요.</p>
     <pre id="times"></pre>
     <label class="f" for="boardUrl">제출 게시판(패들렛) 주소</label><input type="url" id="boardUrl" placeholder="https://padlet.com/...">
     <div class="row"><button class="pri" id="makeLink">학생용 링크 복사</button></div>
@@ -162,27 +167,39 @@ const P=[
  steps:[['15분','버튼 전부 눌러 보고 오류 고치기'],['10분','짝과 바꿔 써 보고 의견 2개 받기'],['15분','디자인·문구 다듬기, 내용이 사실인지 확인'],['10분','[발표·제출] 탭의 발표 카드 작성']],
  ck:['모든 버튼이 작동한다','친구 의견을 1개 이상 반영했다','문제·정답·정보가 사실인지 확인했다','남의 로고·캐릭터·노래를 쓰지 않았다','개인정보가 들어 있지 않다']},
 {t:'AI 제작 발표회',goal:'만든 과정과 내가 판단한 부분을 설명한다.',
- steps:[['5분','제출: HTML 파일 또는 스크린샷 올리기'],['30분','발표 (1명 3분, 모둠 안에서 → 대표 발표)'],['10분','우수작 선정과 피드백'],['5분','소감: 다음에 바꿀 한 가지']],
+ steps:[['5분','제출: HTML 파일 또는 스크린샷 올리기'],['15분','모둠 발표: 4~5명씩, 1명 3분'],['15분','대표 발표: 모둠마다 1명이 앞에서 3분'],['10분','우수작 선정과 피드백'],['5분','소감: 다음에 바꿀 한 가지']],
  ck:['산출물을 게시판에 올렸다','발표에서 내가 고친 점을 말했다']}
 ];
 const LINKS={
  links1:[['영상 ① 현장의 AI','https://www.youtube.com/watch?v=BtyNycRwaqY'],['영상 ② AI 환각 뉴스','https://www.youtube.com/watch?v=KA33Eh_DYdA'],['영상 ③','https://www.youtube.com/watch?v=IdmMEgDAVQQ']],
  links2:[['Quick Draw 게임','https://quickdraw.withgoogle.com/']]};
 const QUIZ=[
-['AI가 자신 있게 말하면 사실이다.',false,'그럴듯하게 틀릴 수 있어요(환각). 원문을 확인합니다.'],
-['친구 사진으로 합성 이미지를 만들 때는 장난이면 괜찮다.',false,'동의 없는 합성은 큰 피해가 되고 처벌받을 수 있어요.'],
-['AI에 주민등록번호나 전화번호를 넣지 않는 것이 좋다.',true,'입력한 정보는 저장될 수 있어요.'],
-['AI로 만들었으면 유명 캐릭터를 써서 팔아도 된다.',false,'캐릭터의 저작권은 그대로 남아 있어요.'],
-['AI가 만든 코드는 직접 실행해 확인해야 한다.',true,'작동과 내용의 책임은 만든 사람에게 있어요.']];
+['AI가 논문 제목과 저자까지 붙여 답했다면, 그 자료는 실제로 있다고 믿어도 된다.',false,'AI는 없는 논문과 저자도 그럴듯하게 지어낼 수 있어요. 원문을 직접 찾아 확인해야 합니다.'],
+['사람의 창작 없이 AI가 혼자 만든 그림은, 프롬프트를 한 줄 입력한 것만으로는 내 저작권을 인정받기 어렵다.',true,'저작권은 사람의 창작적 표현을 보호해요. 내가 고치고 구성한 부분이 있어야 인정될 여지가 생깁니다.'],
+['친구 얼굴을 합성한 성적인 영상은, 퍼뜨리지 않고 저장해 보기만 하면 처벌받지 않는다.',false,'우리나라에서는 만들거나 퍼뜨리는 것뿐 아니라, 알면서 갖고 있거나 보는 것도 처벌될 수 있어요.'],
+['수행평가에서 AI 사용을 허용했다면, AI가 쓴 글을 그대로 내 글이라고 내도 된다.',false,'허용 범위를 지키고, 어디에 어떻게 썼는지 밝혀야 해요. 내용의 책임은 제출한 사람에게 있습니다.'],
+['채용에 쓰는 AI는 컴퓨터가 판단하므로 사람보다 항상 공정하다.',false,'과거 데이터에 있던 편견을 그대로 배울 수 있어요. 사람이 결과를 점검해야 합니다.'],
+['인터넷에 공개된 사진이나 음악은 누구나 볼 수 있으니 내 앱에 자유롭게 써도 된다.',false,'공개되어 있어도 저작권은 남아 있어요. 이용 허락 조건(라이선스)을 확인하고 출처를 표시합니다.'],
+['무료 AI에 입력한 대화는 서비스 설정에 따라 저장되거나 학습에 쓰일 수 있다.',true,'그래서 이름, 연락처, 성적, 친구 이야기처럼 민감한 내용은 넣지 않아요.'],
+['AI가 만든 코드가 잘 실행되면, 보안이나 개인정보 문제도 없다고 볼 수 있다.',false,'실행되는 것과 안전한 것은 달라요. 어떤 정보를 받고 어디로 보내는지 확인해야 합니다.']];
 
+/* 50분 수업 뒤 더 쓰는 10분 (6교시 × 60분 = 360분) */
+const MORE=[
+'우리 반 AI 약속을 포스터 문구 3개로 만들어 보고, 가장 좋은 것을 투표로 정하세요.',
+'같은 요청에서 역할만 바꿔(선생님, 광고 기획자, 초등학생) 결과가 어떻게 달라지는지 비교하세요.',
+'[실행] 탭 예제 하나를 골라 문구·색·문제를 내 전공에 맞게 바꿔 보세요.',
+'짝의 기획서를 읽고 "누가, 언제, 왜 쓰나요?"를 질문한 뒤 내 기획서를 고치세요.',
+'Canva나 제미나이로 앱 홍보 이미지를 만들고, 앱 사용법을 3줄로 적으세요.',
+'다른 모둠 앱 3개를 써 보고 좋은 점 1개와 제안 1개를 전해 주세요.'];
 let cur=db.cur||0;
 function showPeriod(i){
   cur=i;db.cur=i;keep();const p=P[i];
   $$('#periods button').forEach((b,n)=>b.classList.toggle('pri',n===i));
-  let h=`<div class="card"><h2>${i+1}교시. ${p.t}</h2><p class="mu">목표: ${p.goal}</p>${p.steps.map(s=>`<div class="step"><i>${s[0]}</i><span>${s[1]}</span></div>`).join('')}</div>`;
+  let h=`<div class="card"><h2>${i+1}교시. ${p.t}</h2><p class="mu">목표: ${p.goal}</p>${stepsOf(i).map(s=>`<div class="step"><i>${s[0]}</i><span>${s[1]}</span></div>`).join('')}</div>`;
   if(p.extra)h+=`<div class="card"><h3>자료 열기</h3><div class="row">${LINKS[p.extra].map(l=>`<a class="btn" href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('')}</div></div>`;
   if(p.quiz)h+=`<div class="card"><h3>O/X 퀴즈</h3>${QUIZ.map((q,n)=>`<div class="q">${n+1}. ${q[0]}<div class="row"><button data-q="${n}" data-a="1">O</button><button data-q="${n}" data-a="0">X</button><span id="r${n}"></span></div></div>`).join('')}</div>`;
   if(p.prompts)h+=`<div class="card"><h3>프롬프트 예시</h3>${p.prompts.map((x,n)=>`<b>${x[0]}</b><pre>${esc(x[1])}</pre><button data-p="${n}">복사</button><br><br>`).join('')}</div>`;
+  if(!long())h+=`<div class="card"><h3>시간이 남으면 (+10분)</h3><p>${MORE[i]}</p></div>`;
   h+=`<div class="card"><h3>확인하기</h3>${checks(p.ck,'p'+i)}</div>`;
   $('#lesson').innerHTML=h;resetTimer();
 }
@@ -196,20 +213,24 @@ document.addEventListener('change',e=>{if(e.target.dataset.c){db.ck[e.target.dat
 
 /* ---------- 타이머 ---------- */
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-let left=3000,end=0,tick=null;
+let left=3600,end=0,tick=null;
+function long(){return db.long!==false}
+function dur(){return long()?3600:3000}
+function stepsOf(i){return long()?[...P[i].steps,['10분','추가 미션: '+MORE[i]]]:P[i].steps}
 function paint(){
   $('#clock').textContent=mmss(left);
-  let used=3000-left,acc=0;
-  $$('#lesson .step').forEach((el,n)=>{const len=parseInt(P[cur].steps[n][0])*60;el.classList.toggle('now',used>0&&used>=acc&&used<acc+len);acc+=len});
+  let used=dur()-left,acc=0;
+  $$('#lesson .step').forEach((el,n)=>{const len=parseInt(stepsOf(cur)[n][0])*60;el.classList.toggle('now',used>0&&used>=acc&&used<acc+len);acc+=len});
 }
-function stop(){clearInterval(tick);tick=null;$('#tgo').textContent=left<3000&&left>0?'계속':'시작'}
-function resetTimer(){left=3000;stop();$('#tname').textContent=(cur+1)+'교시 남은 시간';paint()}
+function stop(){clearInterval(tick);tick=null;$('#tgo').textContent=left<dur()&&left>0?'계속':'시작'}
+function resetTimer(){left=dur();stop();$('#tlen').textContent=(long()?60:50)+'분 수업';$('#tname').textContent=(cur+1)+'교시 남은 시간';paint()}
 $('#tgo').onclick=()=>{
   if(tick){stop();return}
-  if(left<=0)left=3000;end=Date.now()+left*1000;$('#tgo').textContent='멈춤';
+  if(left<=0)left=dur();end=Date.now()+left*1000;$('#tgo').textContent='멈춤';
   tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));paint();if(!left){stop();toast('수업 시간이 끝났어요')}},500);
 };
 $('#treset').onclick=resetTimer;
+$('#tlen').onclick=()=>{db.long=!long();keep();showPeriod(cur)};
 $('#periods').innerHTML=P.map((_,i)=>`<button data-i="${i}">${i+1}교시</button>`).join('');
 $('#periods').onclick=e=>{if(e.target.dataset.i!==undefined)showPeriod(+e.target.dataset.i)};
 
@@ -362,7 +383,14 @@ $('#copyCard').onclick=()=>copy(`[앱 이름] ${v('title','')}
 ④ 확인한 방법: ${v('sd','')}
 AI가 도와준 일: ${v('se','')}
 내가 판단한 순간: ${v('sf','')}
-다음에 고칠 것: ${v('sg','')}`);
+다음에 고칠 것: ${v('sg','')}
+오늘의 소감: ${v('sh','')}`);
+$('#certBtn').onclick=()=>{
+  const total=P.reduce((a,p)=>a+p.ck.length,0);
+  const done=P.reduce((a,p,i)=>a+p.ck.filter((c,n)=>db.ck['p'+i+'-'+n]).length,0);
+  $('#cert').innerHTML=`<h2>바이브코딩 수료 카드</h2><p>나는 말로 요청해 <b>${esc(v('title','나의 앱'))}</b> 앱을 만들었습니다.</p><p>확인 항목 ${done} / ${total}개 완료</p><p>${esc(v('sh','다음에는 더 멋진 앱을 만들 거예요.'))}</p>`;
+  $('#cert').hidden=false;
+};
 
 /* ---------- 강사용 ---------- */
 const safeUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}};

@@ -61,6 +61,8 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
     <h2>내 앱 기획서</h2>
     <p class="mu">칸을 채우면 AI에게 보낼 프롬프트가 완성됩니다. 내용은 이 기기에만 저장돼요. 이름·전화번호 같은 개인정보는 쓰지 않습니다.</p>
     <label class="f">아이디어 고르기</label><div class="row" style="margin:0" id="ideas"></div>
+    <div id="ownBox" hidden><label class="f" for="f-idea">내 아이디어 (목록에 없는 앱을 자유롭게 쓰세요)</label><textarea id="f-idea" data-k="idea" rows="3" placeholder="예: 우리 학교 매점에서 오늘 할인하는 간식을 알려 주는 앱"></textarea>
+    <p class="mu" style="margin:4px 0 0">쓴 내용은 아래 프롬프트에 바로 들어갑니다. 이어서 앱 이름과 기능도 채워 보세요.</p></div>
     <label class="f" for="f-major">내 전공·관심 진로</label><input type="text" id="f-major" data-k="major" placeholder="예: 콘텐츠, 간호, 조리, 기계">
     <label class="f" for="f-title">앱 이름</label><input type="text" id="f-title" data-k="title" placeholder="예: 급식 잔반 제로 퀴즈">
     <label class="f" for="f-who">누가 쓰나요</label><input type="text" id="f-who" data-k="who" placeholder="예: 우리 학교 1학년">
@@ -247,12 +249,13 @@ const IDEAS=[
 ['추천',{title:'진로 유형 추천',who:'진로를 고민하는 고등학생',why:'나에게 맞는 분야를 모르겠다',feat:'질문 4개\n답에 따라 분야 추천\n다시 하기',mood:'보라색, 카드 모양'}],
 ['게임',{title:'쓰레기 잡기 게임',who:'쉬는 시간의 친구들',why:'환경 문제를 재미있게 알리고 싶다',feat:'30초 제한\n터치하면 점수\n끝나면 환경 한마디',mood:'파란 바다 느낌'}],
 ['생활도구',{title:'공부 타이머',who:'시험을 준비하는 학생',why:'공부하다 자꾸 딴짓을 한다',feat:'25분 타이머\n할 일 3개 체크\n끝나면 응원 문구',mood:'차분한 남색'}]];
-$('#ideas').innerHTML=IDEAS.map((x,i)=>`<button data-idea="${i}">${x[0]}</button>`).join('');
+$('#ideas').innerHTML=IDEAS.map((x,i)=>`<button data-idea="${i}">${x[0]}</button>`).join('')+'<button data-idea="own">✏️ 직접 쓰기</button>';
+function drawIdea(){$$('#ideas button').forEach(b=>b.classList.toggle('pri',b.dataset.idea===db.pick));$('#ownBox').hidden=db.pick!=='own'}
 const v=(k,d)=>(db[k]||'').trim()||d;
 function buildPrompt(){
   $('#prompt').textContent=`너는 친절한 앱 개발 선생님이야. 코딩을 처음 하는 고등학생과 함께 앱을 만들어.
 
-[앱 이름] ${v('title','(앱 이름)')}
+${v('idea','')?`[만들고 싶은 앱] ${v('idea','')}\n`:''}[앱 이름] ${v('title','(앱 이름)')}
 [전공·관심] ${v('major','(전공)')}
 [사용자] ${v('who','(누가)')}
 [해결할 문제] ${v('why','(문제)')}
@@ -268,10 +271,13 @@ ${v('feat','(기능 3가지)')}
 - 개인정보를 입력받지 않기
 - 설명은 3줄 이하, 생략 없이 전체 코드를 하나의 코드 블록으로 주기`;
 }
-function fill(){$$('[data-k]').forEach(el=>el.value=db[el.dataset.k]||'');buildPrompt()}
+function fill(){$$('[data-k]').forEach(el=>el.value=db[el.dataset.k]||'');drawIdea();buildPrompt()}
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){db[k]=e.target.value;keep();buildPrompt()}});
 $('#ideas').onclick=e=>{const i=e.target.dataset.idea;if(i===undefined)return;
-  if(db.title&&!confirm('지금 쓴 기획서를 예시로 바꿀까요?'))return;Object.assign(db,IDEAS[i][1]);keep();fill()};
+  if(i==='own'){ /* 예시 글은 비우고, 학생이 직접 쓴 글은 남긴다 */
+    if(db.pick!=='own')Object.keys(IDEAS[0][1]).forEach(k=>{if(IDEAS.some(x=>x[1][k]===db[k]))db[k]=''});
+    db.pick='own';keep();fill();$('#f-idea').focus();return}
+  if((db.title||db.idea)&&!confirm('지금 쓴 기획서를 예시로 바꿀까요?'))return;Object.assign(db,IDEAS[i][1],{idea:'',pick:i});keep();fill()};
 $('#copyPrompt').onclick=()=>copy($('#prompt').textContent);
 
 /* ---------- 실행 ---------- */

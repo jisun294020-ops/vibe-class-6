@@ -35,6 +35,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);border-rad
 .step i{font-style:normal;font-weight:700;color:var(--p);font-size:14px}
 .q{border-top:1px solid var(--bd);padding:10px 0}
 .good{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+.how{background:var(--soft);border-radius:10px;padding:4px 14px;margin-bottom:12px}.how summary{font-weight:700;min-height:44px;line-height:44px;cursor:pointer}.how li{padding:4px 0}
 #code{height:180px;font:13px/1.5 Consolas,monospace}
 iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;background:#fff}
 #view.full{position:fixed;inset:0;z-index:20;background:#fff;padding:8px;display:flex;flex-direction:column}
@@ -81,6 +82,16 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
 <section class="tab" id="t-run">
   <div class="card">
     <h2>코드 붙여넣고 실행</h2>
+    <details class="how" open><summary>사용 순서 (누르면 접기·펴기)</summary>
+      <ol>
+        <li><b>[기획서]</b> 탭에서 <b>프롬프트 복사</b>를 누르고, 제미나이에 붙여넣어 보냅니다.</li>
+        <li>AI가 만든 코드 상자의 <b>복사</b> 버튼을 눌러 코드를 전부 복사합니다.</li>
+        <li>이 화면으로 돌아와 <b>붙여넣기</b>를 누릅니다. 안 되면 아래 칸을 길게 눌러 붙여넣습니다.</li>
+        <li><b>▶ 실행</b>을 누르면 아래쪽 화면에 내 앱이 나옵니다. 버튼을 하나씩 눌러 보세요.</li>
+        <li>오류가 나오면 <b>고쳐달라는 말 복사</b>를 눌러 AI에게 보냅니다. 새 코드를 받으면 <b>비우기</b>를 누르고 3번부터 다시 합니다.</li>
+        <li>잘 되면 <b>버전 저장</b>을 누릅니다. 고치다가 망가져도 저장한 버전으로 돌아올 수 있어요.</li>
+        <li>다 만들면 <b>HTML 파일 받기</b>로 저장하고, <b>[발표·제출]</b> 탭의 안내대로 제출합니다.</li>
+      </ol></details>
     <textarea id="code" spellcheck="false" placeholder="AI가 만든 코드를 여기에 붙여넣으세요 (<!DOCTYPE html> 로 시작)"></textarea>
     <div class="row"><button id="paste">붙여넣기</button><button class="pri" id="run">▶ 실행</button><button id="clear">비우기</button></div>
     <div class="row"><button id="save">버전 저장</button><button id="download">HTML 파일 받기</button><button id="full">전체 화면</button></div>

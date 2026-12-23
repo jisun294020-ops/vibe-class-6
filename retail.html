@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유통경영과 앱 공작소</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3f5fb;color:#14213d;font:16px/1.6 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+header{background:#14213d;color:#fff;padding:16px}header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.85}header a{color:#ffd23f}
+main{max-width:860px;margin:0 auto;padding:14px 14px 60px}
+.card{background:#fff;border:1px solid #dde3f0;border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid #dde3f0;background:#fff;color:#14213d;cursor:pointer}
+button.on,.pri{background:#2547d0;border-color:#2547d0;color:#fff;font-weight:700}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #dde3f0;border-radius:10px}
+input[type=color]{height:48px;padding:4px}
+.mu{color:#5c677d;font-size:14px;margin:4px 0}
+iframe{width:100%;height:560px;border:2px solid #14213d;border-radius:14px;background:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;display:none;max-width:92vw}
+</style>
+</head>
+<body>
+<header><h1>🛍️ 유통경영과 앱 공작소</h1><p>종류를 고르고 내용을 바꾸면 우리 매장 앱이 바로 만들어집니다 · <a href="index.html">수업 앱으로 돌아가기</a></p></header>
+<main>
+<div class="card"><h2>1. 어떤 앱이 필요한가요?</h2><div class="row" id="types"></div><p class="mu" id="need"></p></div>
+<div class="card"><h2>2. 우리 매장 내용 넣기</h2>
+  <label for="name">앱(매장) 이름</label><input id="name">
+  <label for="sub">한 줄 소개</label><input id="sub">
+  <label for="color">대표 색</label><input type="color" id="color">
+  <label for="lines" id="linesLabel"></label><textarea id="lines" rows="5"></textarea>
+  <p class="mu">한 줄에 하나씩, 쉼표(,)로 나눠 씁니다. 실제 사람 이름·전화번호는 넣지 않습니다.</p>
+</div>
+<div class="card"><h2>3. 써 보기</h2><iframe id="frame" title="만든 앱 미리보기" sandbox="allow-scripts"></iframe>
+  <div class="row"><button class="pri" id="download">HTML 파일 받기</button><button id="copyCode">코드 복사</button></div></div>
+<div class="card"><h2>4. AI로 더 좋게 만들기</h2>
+  <label for="want">추가하고 싶은 기능</label><input id="want" placeholder="예: 인기 상품에 별 표시">
+  <div class="row"><button class="pri" id="copyPrompt">AI 요청문 복사</button></div>
+  <p class="mu">제미나이나 ChatGPT에 붙여넣고, 받은 코드는 <a href="index.html">수업 앱</a>의 [실행] 탭에서 확인하세요.</p></div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const TYPES={
+brand:{label:'브랜드 홍보',need:'새 상품이나 가게를 손님에게 알리고 싶을 때',name:'달콤한 하굣길',sub:'매일 구운 디저트, 학생 가격',color:'#c2417a',hint:'상품 이름, 가격',lines:'딸기 컵케이크, 3000\n초코 쿠키, 1500\n레몬 에이드, 2000'},
+margin:{label:'가격·마진 계산',need:'판매가를 정하고 할인해도 남는지 확인할 때',name:'가격 결정 도우미',sub:'할인율을 움직여 남는 금액을 확인하세요',color:'#1d4ed8',hint:'상품 이름, 원가, 판매가',lines:'딸기 컵케이크, 1200, 3000\n초코 쿠키, 500, 1500\n레몬 에이드, 700, 2000'},
+stock:{label:'재고 관리',need:'무엇이 얼마나 남았는지 확인하고 품절을 막을 때',name:'매점 재고 체크',sub:'5개 이하는 빨간색으로 알려 줍니다',color:'#0f7b5a',hint:'상품 이름, 수량',lines:'삼각김밥, 12\n딸기 우유, 4\n초코 쿠키, 20'},
+pick:{label:'상품 추천',need:'손님이 무엇을 살지 고민할 때',name:'오늘 뭐 먹지',sub:'지금 상황을 눌러 보세요',color:'#c2570c',hint:'손님의 상황, 추천 상품',lines:'배가 고파요, 참치 삼각김밥\n목이 말라요, 레몬 에이드\n달달한 게 필요해요, 초코 쿠키'},
+quiz:{label:'고객 응대 퀴즈',need:'새로 일하는 친구에게 응대 방법을 알려 줄 때',name:'응대 O/X 훈련',sub:'손님을 대할 때 맞는 행동일까요?',color:'#6d28d9',hint:'문장, O 또는 X',lines:'환불 요청은 이유를 끝까지 듣고 규정을 안내한다, O\n재고를 모르면 일단 있다고 말한다, X\n연습용 후기를 진짜 후기처럼 올린다, X'}};
+
+/* 만들어지는 앱 안에서 도는 코드 */
+function appMain(D){
+  const el=(t,text,parent)=>{const e=document.createElement(t);if(text!==undefined)e.textContent=text;(parent||document.getElementById('app')).appendChild(e);return e};
+  const num=x=>Number(String(x).replace(/[^0-9.]/g,''))||0, won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+  const rows=D.rows;
+  if(D.type==='brand'){
+    rows.forEach(r=>{const c=el('section');el('b',r[0],c);el('span',won(num(r[1])),c)});
+    const out=el('p');el('button','첫 구매 쿠폰 받기').onclick=()=>out.textContent='쿠폰 발급! 500원 할인 (수업용 예시)';
+  }
+  if(D.type==='margin'){
+    const label=el('p'),range=el('input');range.type='range';range.min=0;range.max=70;range.value=0;
+    const list=el('div');
+    const draw=()=>{label.textContent='할인율 '+range.value+'%';list.textContent='';rows.forEach(r=>{
+      const cost=num(r[1]),price=num(r[2])*(1-range.value/100),gain=price-cost,c=el('section',undefined,list);
+      el('b',r[0],c);const s=el('span',won(price)+' · 남음 '+won(gain)+' · 마진율 '+(price?Math.round(gain/price*100):0)+'%',c);if(gain<=0)s.className='bad'})};
+    range.oninput=draw;draw();
+  }
+  if(D.type==='stock'){
+    const key='stock:'+D.name+JSON.stringify(rows);let q=rows.map(r=>num(r[1]));
+    try{q=JSON.parse(localStorage.getItem(key))||q}catch(e){}
+    rows.forEach((r,i)=>{const c=el('section');el('b',r[0],c);const s=el('span',undefined,c);
+      const draw=()=>{s.textContent=q[i]+'개'+(q[i]<=5?' · 곧 품절':'');s.className=q[i]<=5?'bad':''};
+      const change=d=>{q[i]=Math.max(0,q[i]+d);draw();try{localStorage.setItem(key,JSON.stringify(q))}catch(e){}};
+      el('button','팔림 −1',c).onclick=()=>change(-1);el('button','입고 +1',c).onclick=()=>change(1);draw()});
+  }
+  if(D.type==='pick'){
+    const buttons=el('div'),out=el('h2');
+    rows.forEach(r=>el('button',r[0],buttons).onclick=()=>out.textContent='추천: '+(r[1]||''));
+  }
+  if(D.type==='quiz'){
+    let n=0,score=0;const q=el('h2'),box=el('div'),out=el('p');
+    const draw=()=>q.textContent=n<rows.length?(n+1)+'. '+rows[n][0]:'끝! '+score+' / '+rows.length;
+    ['O','X'].forEach(a=>el('button',a,box).onclick=()=>{
+      if(n>=rows.length){n=0;score=0;out.textContent=''}else{const right=String(rows[n][1]).toUpperCase()===a;if(right)score++;out.textContent=right?'정답!':'아쉬워요';n++}
+      draw()});
+    draw();
+  }
+}
+
+/* 마지막 칸은 숫자나 O/X, 앞부분은 이름(쉼표 포함 가능) */
+function parse(type,text){
+  const cols=type==='margin'?3:2;
+  return text.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const a=l.split(/[,，]/).map(x=>x.trim());
+    if(a.length<=cols)return a;
+    return [a.slice(0,a.length-cols+1).join(', '),...a.slice(a.length-cols+1)];
+  });
+}
+const escapeHtml=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function build(){
+  const s=state[cur];
+  const data=JSON.stringify({type:cur,name:s.name,rows:parse(cur,s.lines)}).replace(/</g,'\\u003c');
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(s.name)}</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#f7f7fb;color:#222;text-align:center}
+header{background:${s.color};color:#fff;padding:22px 14px}
+main{max-width:520px;margin:0 auto;padding:14px}
+section{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
+section b,section span{display:block}
+button{font-size:17px;padding:12px 18px;margin:5px;border:0;border-radius:12px;background:${s.color};color:#fff}
+input{width:100%}
+.bad{color:#c0262d;font-weight:bold}
+</style>
+</head>
+<body>
+<header><h1>${escapeHtml(s.name)}</h1><p>${escapeHtml(s.sub)}</p></header>
+<main id="app"></main>
+<script>
+(${appMain})(${data});
+<\/script>
+</body>
+</html>`;
+}
+
+let cur='brand',state={};
+try{const d=JSON.parse(localStorage.getItem('retail'))||{};state=d.state||{};if(TYPES[d.cur])cur=d.cur}catch(e){}
+for(const k in TYPES){const t=TYPES[k];state[k]={name:t.name,sub:t.sub,color:t.color,lines:t.lines,...state[k]}}
+const keep=()=>{try{localStorage.setItem('retail',JSON.stringify({cur,state}))}catch(e){}};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
+function copy(t){
+  const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'복사했어요':'복사하지 못했어요')};
+  navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('복사했어요'),old):old();
+}
+let wait;
+const preview=()=>{$('#frame').srcdoc=build()};
+function choose(k){
+  cur=k;const t=TYPES[k];
+  document.querySelectorAll('#types button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('#need').textContent=t.need;$('#linesLabel').textContent='목록 ('+t.hint+')';
+  for(const f of ['name','sub','color','lines'])$('#'+f).value=state[k][f];
+  keep();preview();
+}
+$('#types').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button data-k="${k}">${t.label}</button>`).join('');
+$('#types').onclick=e=>{if(e.target.dataset.k)choose(e.target.dataset.k)};
+for(const f of ['name','sub','color','lines'])$('#'+f).oninput=e=>{state[cur][f]=e.target.value;keep();clearTimeout(wait);wait=setTimeout(preview,400)};
+$('#download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build()],{type:'text/html'}));
+  a.download=(state[cur].name.replace(/[\\/:*?"<>|]/g,'')||'my-shop')+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#copyCode').onclick=()=>copy(build());
+$('#copyPrompt').onclick=()=>copy(`유통경영과 고등학생이 만든 "${TYPES[cur].label}" 앱이야. 아래 코드에 다음 기능을 추가해 줘: ${$('#want').value.trim()||'더 보기 좋은 디자인'}
+조건: HTML 파일 하나, 외부 라이브러리와 이미지 없이, 휴대폰 화면에 맞게, 개인정보는 받지 않기, 생략 없이 전체 코드만.
+
+${build()}`);
+choose(cur);
+</script>
+</body>
+</html>

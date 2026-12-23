@@ -236,7 +236,9 @@ const MORE=[
 const INFO=[
 [ /* 1교시 */
 `<p>오늘은 코드를 외우지 않습니다. 원하는 것을 <b>말로 설명해서</b> 앱을 만들고, 맞는지 확인하고, 고칩니다. 6교시가 끝나면 내 앱이 하나 생깁니다.</p>
-<h4>함께 해 보기</h4><ol><li>[실행] 탭 아래쪽에서 <b>응원 뽑기</b> 예제를 누릅니다.</li><li>[뽑기] 버튼을 여러 번 눌러 봅니다.</li><li>이 앱을 말로 설명한다면 뭐라고 할지 한 문장으로 말해 봅니다.</li></ol>`,
+<h4>예제 앱 실행하기</h4><p>버튼을 누르면 앱이 전체 화면으로 바로 열립니다. 다 보면 <b>✕ 닫기</b>를 누르세요.</p>
+<div class="row"><button class="pri" data-demo="0">▶ 매점 할인 계산기</button><button data-demo="1">▶ 응원 뽑기</button><button data-demo="2">▶ O/X 퀴즈</button><button data-demo="3">▶ 터치 게임</button></div>
+<h4>함께 해 보기</h4><ol><li><b>매점 할인 계산기</b>에서 할인율을 0%, 50%, 70%로 바꿔 봅니다. 언제부터 손해가 나나요?</li><li>이 앱을 AI에게 만들어 달라고 한다면 뭐라고 말할지 한 문장으로 말해 봅니다.</li><li>닫으면 [실행] 탭에 이 앱의 코드가 보입니다. 코드에서 "원 남음"을 "원 벌었어요"로 바꾸고 <b>▶ 실행</b>을 눌러 보세요.</li></ol>`,
 `<p>AI는 이미 매장 곳곳에서 쓰입니다. 영상을 보며 <b>사람이 하던 일 중 무엇을 AI가 돕는지</b> 찾아보세요.</p>
 <table><tr><th>매장의 일</th><th>AI가 돕는 방법</th><th>사람이 하는 일</th></tr>
 <tr><td>주문량 정하기</td><td>날씨와 지난 판매로 수요 예측</td><td>학교 행사 같은 변수를 반영해 결정</td></tr>
@@ -421,6 +423,7 @@ function showPeriod(i){
 const checks=(list,id)=>list.map((c,n)=>`<label class="ck"><input type="checkbox" data-c="${id}-${n}" ${db.ck[id+'-'+n]?'checked':''}><span>${c}</span></label>`).join('');
 $('#lesson').addEventListener('click',e=>{
   const d=e.target.dataset;
+  if(d.demo!==undefined&&loadSample(d.demo)){tab('run');goFull()}
   if(d.cp!==undefined)copy(e.target.previousElementSibling.textContent);
   if(d.all!==undefined){const all=$$('#lesson .info'),open=all.some(x=>!x.open);all.forEach(x=>x.open=open);e.target.textContent='수업 내용 모두 '+(open?'접기':'펼치기')}
   if(d.p!==undefined)copy(P[cur].prompts[d.p][1]);
@@ -513,7 +516,9 @@ $('#run').onclick=run;
 $('#code').oninput=()=>{db.code=$('#code').value;keep()};
 $('#paste').onclick=()=>navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText().then(t=>{$('#code').value=t;db.code=t;keep()},()=>toast('입력칸을 길게 눌러 붙여넣기 하세요')):toast('입력칸을 길게 눌러 붙여넣기 하세요');
 $('#clear').onclick=()=>{if(confirm('코드 입력칸을 비울까요? (저장한 버전은 남아요)')){$('#code').value='';db.code='';keep();$('#frame').srcdoc='';$('#err').style.display='none'}};
-$('#full').onclick=()=>$('#view').classList.add('full');
+/* 화면 밖에 있던 미리보기를 바로 전체 화면으로 바꾸면 하얗게 남을 수 있어, 먼저 보이는 곳으로 옮긴다 */
+function goFull(){$('#view').scrollIntoView();setTimeout(()=>$('#view').classList.add('full'),150)}
+$('#full').onclick=goFull;
 $('#closeFull').onclick=()=>$('#view').classList.remove('full');
 function drawVersions(){$('#versions').innerHTML=db.ver.map((x,i)=>`<button data-v="${i}">버전 ${x.n} 불러오기</button>`).join('')}
 $('#save').onclick=()=>{const c=$('#code').value.trim();if(!c){toast('저장할 코드가 없어요');return}
@@ -544,6 +549,39 @@ ${js}
 </body>
 </html>`;
 const SAMPLES=[
+['매점 할인 계산기',page('매점 할인 계산기','#dfe8ff',`<style>
+h1{margin:0;font-size:26px}
+.box{width:100%;max-width:360px;box-sizing:border-box;background:#fff;border-radius:20px;padding:8px 20px 20px;text-align:left}
+label{display:block;font-weight:bold;margin-top:14px}
+input{width:100%;box-sizing:border-box;margin-top:6px;font-size:20px;padding:10px;border:1px solid #b9c4e0;border-radius:10px}
+input[type=range]{padding:0;height:36px}
+#out{font-size:36px}
+</style>
+<div class="box">
+<label>원가 (원) <input id="cost" type="number" min="0" value="1200" oninput="calc()"></label>
+<label>판매가 (원) <input id="price" type="number" min="0" value="3000" oninput="calc()"></label>
+<label>할인율 <span id="rateText"></span> <input id="rate" type="range" min="0" max="90" step="5" value="0" oninput="calc()"></label>
+</div>
+<div id="out"></div>
+<div id="info"></div>`,`// 할인율을 움직이면 남는 돈을 다시 계산해요
+function calc(){
+  const costText = document.getElementById('cost').value;
+  const cost = Number(costText);
+  const price = Number(document.getElementById('price').value);
+  const rate = Number(document.getElementById('rate').value);
+  const out = document.getElementById('out'), info = document.getElementById('info');
+  document.getElementById('rateText').textContent = rate + '%';
+  if(costText === '' || cost < 0 || price <= 0){
+    out.textContent = ''; info.textContent = '원가와 판매가를 넣어 주세요'; return;
+  }
+  const sale = Math.round(price * (100 - rate) / 100);   // 할인한 값
+  const left = sale - cost;                              // 남는 돈
+  const margin = Math.round(left / (price * (100 - rate) / 100) * 100);
+  out.textContent = left < 0 ? (-left).toLocaleString() + '원 손해' : left.toLocaleString() + '원 남음';
+  out.style.color = left < 0 ? '#c0262d' : '#14213d';
+  info.textContent = '할인한 값 ' + sale.toLocaleString() + '원 · 마진율 ' + margin + '%';
+}
+calc();`)],
 ['응원 뽑기',page('오늘의 응원 뽑기','#fff3c4',`<div id="out">버튼을 눌러 보세요</div>
 <button onclick="pick()">뽑기</button>`,`// 아래 문구를 마음대로 바꿔 보세요
 const list = ['오늘은 잘 풀릴 거예요', '천천히 해도 괜찮아요', '새로운 도전이 기다려요', '지금도 충분히 잘하고 있어요'];
@@ -577,9 +615,10 @@ function hit(){
   score++; out.textContent = score;
 }`)]];
 $('#samples').innerHTML=SAMPLES.map((s,i)=>`<button data-s="${i}">${s[0]}</button>`).join('');
-$('#samples').onclick=e=>{const i=e.target.dataset.s;if(i===undefined)return;
-  if($('#code').value.trim()&&!confirm('지금 코드를 예제로 바꿀까요? (필요하면 먼저 버전 저장)'))return;
-  $('#code').value=SAMPLES[i][1];run()};
+function loadSample(i){const now=$('#code').value.trim();
+  if(now&&!SAMPLES.some(s=>s[1]===now)&&!confirm('지금 코드를 예제로 바꿀까요? (필요하면 먼저 버전 저장)'))return false;
+  $('#code').value=SAMPLES[i][1];run();return true}
+$('#samples').onclick=e=>{const i=e.target.dataset.s;if(i!==undefined)loadSample(i)};
 const FIXES=['휴대폰 화면에서 글자와 버튼을 더 크게 해 줘.','버튼을 눌러도 반응이 없어. 원인을 찾아 고쳐 줘.','문제(항목)를 5개 더 추가해 줘.','색과 디자인을 더 세련되게 바꿔 줘. 기능은 그대로 둬.','처음으로 돌아가는 버튼을 추가해 줘.'];
 $('#fixes').innerHTML=FIXES.map((f,i)=>`<div class="row"><button data-f="${i}">복사</button><span style="flex:1">${f}</span></div>`).join('');
 $('#fixes').onclick=e=>{const i=e.target.dataset.f;if(i!==undefined)copy(FIXES[i]+' 생략 없이 전체 코드를 다시 줘.')};

@@ -459,6 +459,10 @@ const TABS=[['lesson','수업'],['plan','기획서'],['run','실행'],['show','�
 $('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 function tab(id){$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+id));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));window.scrollTo(0,0)}
 $('#nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+/* 학생용 링크(?view=student)에서는 [강사용] 탭을 숨긴다 */
+let student=new URLSearchParams(location.search).get('view')==='student';
+try{student?sessionStorage.setItem('vibe6student','1'):student=sessionStorage.getItem('vibe6student')==='1'}catch(e){}
+if(student)$('#nav button[data-t=teacher]').remove();
 
 /* ---------- 기획서 ---------- */
 const IDEAS=[
@@ -663,7 +667,7 @@ $('#boardUrl').value=db.board||'';setBoard(boardNow);
 $('#boardUrl').oninput=e=>{db.board=e.target.value;keep();setBoard(safeUrl(db.board))};
 $('#makeLink').onclick=()=>{
   if(!location.protocol.startsWith('http')){toast('인터넷 주소로 올린 뒤에 만들 수 있어요');return}
-  const u=new URL(location.href);u.search='';u.hash='';const b=safeUrl($('#boardUrl').value);if(b)u.searchParams.set('board',b);copy(u.href)};
+  const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('view','student');const b=safeUrl($('#boardUrl').value);if(b)u.searchParams.set('board',b);copy(u.href)};
 function times(){
   let [h,m]=($('#start').value||'09:00').split(':').map(Number),t=h*60+m;
   const f=x=>String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');

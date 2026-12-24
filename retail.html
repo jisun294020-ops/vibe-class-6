@@ -152,7 +152,7 @@ function choose(k){
 $('#types').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button data-k="${k}">${t.label}</button>`).join('');
 $('#types').onclick=e=>{if(e.target.dataset.k)choose(e.target.dataset.k)};
 for(const f of ['name','sub','color','lines'])$('#'+f).oninput=e=>{state[cur][f]=e.target.value;keep();clearTimeout(wait);wait=setTimeout(preview,400)};
-$('#download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build()],{type:'text/html'}));
+$('#download').onclick=()=>{if(/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV| Line\//i.test(navigator.userAgent)){alert('카카오톡 같은 앱 안에서는 파일을 받을 수 없어요. [코드 복사]를 누르거나, 크롬·사파리에서 이 화면을 열어 받아 주세요.');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build()],{type:'text/html'}));
   a.download=(state[cur].name.replace(/[\\/:*?"<>|]/g,'')||'my-shop')+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#copyCode').onclick=()=>copy(build());
 $('#copyPrompt').onclick=()=>copy(`유통경영과 고등학생이 만든 "${TYPES[cur].label}" 앱이야. 아래 코드에 다음 기능을 추가해 줘: ${$('#want').value.trim()||'더 보기 좋은 디자인'}

@@ -94,15 +94,18 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
         <li><b>▶ 실행</b>을 누르면 아래쪽 화면에 내 앱이 나옵니다. 버튼을 하나씩 눌러 보세요.</li>
         <li>오류가 나오면 <b>고쳐달라는 말 복사</b>를 눌러 AI에게 보냅니다. 새 코드를 받으면 <b>비우기</b>를 누르고 3번부터 다시 합니다.</li>
         <li>잘 되면 <b>버전 저장</b>을 누릅니다. 고치다가 망가져도 저장한 버전으로 돌아올 수 있어요.</li>
-        <li>다 만들면 <b>HTML 파일 받기</b>로 저장하고, <b>[발표·제출]</b> 탭의 안내대로 제출합니다.</li>
+        <li>다 만들면 화면 아래 <b>내 앱 내려받기</b>로 저장하고, <b>[발표·제출]</b> 탭의 안내대로 제출합니다.</li>
       </ol></details>
     <textarea id="code" spellcheck="false" placeholder="AI가 만든 코드를 여기에 붙여넣으세요 (<!DOCTYPE html> 로 시작)"></textarea>
     <div class="row"><button id="paste">붙여넣기</button><button class="pri" id="run">▶ 실행</button><button id="clear">비우기</button></div>
-    <div class="row"><button id="save">버전 저장</button><button id="download">HTML 파일 받기</button><button id="full">전체 화면</button></div>
+    <div class="row"><button id="save">버전 저장</button><button data-dl="app">⬇ HTML 파일 받기</button><button id="full">전체 화면</button></div>
     <div class="row" id="versions"></div>
   </div>
   <div class="card" id="err"><h3 class="no">오류가 났어요</h3><pre id="errText"></pre><button class="pri" id="copyFix">고쳐달라는 말 복사</button></div>
   <div id="view"><button id="closeFull">✕ 닫기</button><iframe id="frame" title="내 앱 미리보기" sandbox="allow-scripts allow-modals allow-forms"></iframe></div>
+  <div class="card" style="margin-top:12px"><h3>다 만들었나요?</h3>
+    <button class="pri" style="width:100%" data-dl="app">⬇ 내 앱 내려받기 (HTML 파일)</button>
+    <p class="mu">받은 파일을 크롬에서 열면 인터넷이 없어도 내 앱이 실행됩니다. 발표 카드와 수료 카드는 [발표·제출] 탭에서 받아요.</p></div>
   <div class="card" style="margin-top:12px"><h3>AI가 안 될 때: 예제로 시작하기</h3>
     <p class="mu">사용량이 다 됐거나 코드가 안 나올 때 예제를 불러와 글자와 색을 바꿔 보세요.</p>
     <div class="row" id="samples"></div></div>
@@ -122,11 +125,13 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
   <div class="timer"><span id="pname">발표 3분</span><b id="pclock">3:00</b><button id="pgo">발표 시작</button></div>
   <div class="card"><h3>마무리: 오늘의 소감</h3>
     <label class="f" for="s-h">오늘 가장 기억에 남는 것</label><textarea id="s-h" data-k="sh" rows="2"></textarea>
-    <div class="row"><button class="pri" id="certBtn">나의 수료 카드 보기</button></div>
+    <div class="row"><button class="pri" id="certBtn">나의 수료 카드 보기</button><button data-dl="cert">⬇ 수료 카드 그림 받기</button></div>
     <div id="cert" hidden style="margin-top:12px;border:4px double var(--p);border-radius:14px;padding:20px;text-align:center"></div>
-    <p class="mu">수료 카드는 화면을 캡처해 간직하세요.</p></div>
-  <div class="card"><h3>제출하기</h3>
-    <ol><li>[실행] 탭에서 <b>HTML 파일 받기</b></li><li>앱 화면 <b>스크린샷</b> 1장</li><li>게시판에 학년-반-번호, 앱 이름, 발표 글, 스크린샷(또는 파일)을 올리기</li></ol>
+    </div>
+  <div class="card"><h3>결과물 내려받고 제출하기</h3>
+    <div class="row"><button class="pri" data-dl="app">⬇ 내 앱 (HTML 파일)</button><button class="pri" data-dl="card">⬇ 발표 카드 (그림)</button></div>
+    <div id="shot" hidden style="margin-top:12px"><p class="mu" id="shotMsg"></p><img id="shotImg" alt="" style="width:100%;border:1px solid var(--bd);border-radius:10px"></div>
+    <ol><li>위 버튼으로 <b>내 앱</b>과 <b>발표 카드</b>를 내려받기</li><li>앱 화면 <b>스크린샷</b> 1장 찍기</li><li>게시판에 학년-반-번호, 앱 이름, 발표 카드, 스크린샷(또는 앱 파일)을 올리기</li></ol>
     <div class="row"><button class="pri" id="copyCard">발표 글 복사</button><a class="btn" id="board" target="_blank" rel="noopener" hidden>제출 게시판 열기</a></div>
     <p class="mu" id="noboard">제출 게시판 주소는 선생님 안내를 따르세요.</p>
   </div>
@@ -137,7 +142,7 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
     <details class="how" open><summary>수업 전: 링크 준비</summary><ol>
       <li>아래 <b>강사 설정</b>에 1교시 시작 시각을 넣으면 6교시 시간표가 나옵니다.</li>
       <li>패들렛에서 제출 게시판을 만들고, 그 주소를 <b>제출 게시판 주소</b> 칸에 붙여넣습니다.</li>
-      <li><b>학생용 링크 복사</b>를 눌러 학생에게 보냅니다. 이 링크로 들어온 학생에게만 <b>제출 게시판 열기</b> 버튼이 보입니다. QR로 들어온 학생에게는 패들렛 주소를 따로 알려 주세요.</li>
+      <li><b>학생용 링크 복사</b>를 눌러 학생에게 보냅니다. 이 링크로 들어온 학생에게는 <b>제출 게시판 열기</b> 버튼이 보이고, [강사용] 탭은 보이지 않습니다. QR로 들어온 학생에게는 패들렛 주소를 따로 알려 주세요.</li>
       <li>반이 바뀌면 게시판 주소를 바꾸고 링크를 다시 복사합니다.</li>
     </ol></details>
     <details class="how" open><summary>수업 중: 교시마다 하는 일</summary><ol>
@@ -147,13 +152,13 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
       <li><b>3교시</b> "첫 앱 요청"을 복사해 모두 같은 앱을 만들어 봅니다. <b>[실행]</b> 탭의 사용 순서를 화면에 띄워 주세요.</li>
       <li><b>4교시</b> <b>[기획서]</b> 탭을 채우고 앱을 만듭니다. 목록에 없는 아이디어는 <b>직접 쓰기</b>를 누르게 하고, 주제를 못 정한 학생은 <b>유통경영과 앱 공작소</b>에서 시작하게 합니다.</li>
       <li><b>5교시</b> 버튼을 모두 눌러 보고, 짝의 의견을 받아 고친 뒤 <b>[발표·제출]</b> 탭의 발표 카드를 씁니다.</li>
-      <li><b>6교시</b> 먼저 제출하고 발표합니다. <b>발표 시작</b>을 누르면 3분 동안 말할 차례가 화면에 나옵니다. 끝으로 수료 카드를 캡처합니다.</li>
+      <li><b>6교시</b> 먼저 제출하고 발표합니다. <b>발표 시작</b>을 누르면 3분 동안 말할 차례가 화면에 나옵니다. 끝으로 수료 카드를 그림으로 내려받습니다.</li>
     </ol></details>
     <details class="how"><summary>알아 두기</summary><ul>
       <li>학생이 쓴 내용은 학생 기기에만 저장됩니다. 강사 화면에서는 볼 수 없으니 게시판에 제출하게 하세요.</li>
       <li>컴퓨터실처럼 함께 쓰는 PC에서는 앞 학생의 글이 남을 수 있습니다. 시크릿 창으로 열면 창을 모두 닫을 때 지워집니다. 닫기 전에 꼭 <b>HTML 파일 받기</b>를 누르게 하세요.</li>
       <li>앱을 고친 뒤에는 학생에게 새로고침하라고 알려 주세요.</li>
-      <li>이 탭은 학생도 열어 볼 수 있습니다.</li>
+      <li>이 탭은 학생용 링크에서만 숨겨집니다. 비밀번호로 막은 것은 아니니 학생 정보는 쓰지 마세요.</li>
     </ul></details>
   </div>
   <div class="card"><h2>강사 설정</h2>
@@ -384,7 +389,7 @@ const INFO=[
 <tr><td>④ 확인한 방법</td><td>세 가지 할인율을 손으로 계산해 비교했습니다.</td></tr></table>
 <p><b>③이 가장 중요합니다.</b> "AI가 만들어 줬다"가 아니라 내가 무엇을 발견하고 결정했는지 쓰세요. 처음 버전을 저장해 두었다면 앞뒤 화면을 함께 보여 줄 수 있습니다.</p>`],
 [ /* 6교시 */
-`<ol><li>[실행] 탭에서 <b>HTML 파일 받기</b>를 누릅니다.</li><li>앱 화면을 <b>캡처</b>합니다.</li><li>[발표·제출] 탭에서 <b>발표 글 복사</b>를 누릅니다.</li><li>게시판에 앱 이름, 발표 글, 캡처나 파일을 올립니다.</li></ol>
+`<ol><li>[발표·제출] 탭에서 <b>⬇ 내 앱</b>과 <b>⬇ 발표 카드</b>를 내려받습니다.</li><li>[실행] 탭에서 앱 화면을 <b>캡처</b>합니다.</li><li>게시판에 앱 이름, 발표 카드 그림, 캡처나 앱 파일을 올립니다.</li></ol>
 <h4>올리기 전에</h4><ul><li>캡처 화면에 알림이나 개인정보가 보이지 않나요?</li><li>선생님이 안내한 학년-반-번호 형식으로 적었나요?</li></ul>
 <p>파일이 안 올라가면 캡처만 먼저 올려도 됩니다.</p>`,
 `<p>4~5명이 모여 한 사람씩 3분 동안 발표합니다. [발표·제출] 탭의 <b>발표 시작</b>을 누르면 말할 차례가 나옵니다.</p>
@@ -406,7 +411,7 @@ const INFO=[
 <h4>피드백 문장</h4><p>"(　　)이 좋았고, (　　)을 더하면 손님이 더 쓰기 쉬울 것 같습니다."</p>`,
 `<p>코드는 AI가 썼지만, 무엇을 만들지 정하고 맞는지 확인한 것은 여러분입니다.</p>
 <h4>[발표·제출] 탭에 쓰기</h4><ul><li>AI가 도와준 일</li><li>내 판단이 필요했던 순간</li><li>다음에 고칠 한 가지</li></ul>
-<h4>마무리</h4><ol><li>소감을 쓰고 <b>나의 수료 카드 보기</b>를 눌러 캡처합니다.</li><li>간직하고 싶은 앱은 [HTML 파일 받기]로 저장합니다. 쓴 내용은 이 기기에만 남습니다.</li></ol>`]
+<h4>마무리</h4><ol><li>소감을 쓰고 <b>수료 카드 그림 받기</b>를 누릅니다.</li><li>간직하고 싶은 앱은 [HTML 파일 받기]로 저장합니다. 쓴 내용은 이 기기에만 남습니다.</li></ol>`]
 ];
 let cur=db.cur||0;
 function showPeriod(i){
@@ -528,9 +533,41 @@ function drawVersions(){$('#versions').innerHTML=db.ver.map((x,i)=>`<button data
 $('#save').onclick=()=>{const c=$('#code').value.trim();if(!c){toast('저장할 코드가 없어요');return}
   db.n=(db.n||0)+1;db.ver.push({n:db.n,c});db.ver=db.ver.slice(-5);keep();drawVersions();toast('버전 '+db.n+' 저장')};
 $('#versions').onclick=e=>{const i=e.target.dataset.v;if(i!==undefined){$('#code').value=db.ver[i].c;run()}};
-$('#download').onclick=()=>{const c=extract($('#code').value);if(!c){toast('받을 코드가 없어요');return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/html'}));
-  a.download=(v('title','my-app').replace(/[\\/:*?"<>|]/g,''))+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+/* ---------- 결과물 내려받기 ---------- */
+const inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV| Line\//i.test(navigator.userAgent);
+function fileName(c){const t=(String(c||'').match(/<title>([^<]*)/i)||[])[1];return v('title',(t||'').trim()||'my-app').replace(/[\\/:*?"<>|\n]/g,'').trim().slice(0,40)||'my-app'}
+function saveFile(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function saveApp(){
+  const c=extract($('#code').value);if(!c){toast('[실행] 탭에 내 앱 코드를 먼저 넣어 주세요');return}
+  if(inApp){copy(c);alert('카카오톡 같은 앱 안에서는 파일을 받을 수 없어 코드를 복사했어요. 크롬이나 사파리에서 수업 앱을 열고 [실행] 탭에 붙여넣은 뒤 다시 받아 주세요.');return}
+  const u=URL.createObjectURL(new Blob([c],{type:'text/html'}));saveFile(u,fileName(c)+'.html');setTimeout(()=>URL.revokeObjectURL(u),60000);toast('내 앱을 내려받았어요. 다운로드 폴더를 확인하세요')}
+/* 글을 그림 한 장으로 그린다. rows: [작은 제목, 내용] */
+function drawCard(kind,title,rows){
+  const W=1080,pad=80,cv=document.createElement('canvas'),x=cv.getContext('2d');
+  const font=(s,b)=>`${b?'bold ':''}${s}px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif`;
+  const wrap=(t,f)=>{x.font=f;const out=[];for(const line of String(t).split('\n')){let l='';for(const ch of line){if(l&&x.measureText(l+ch).width>W-pad*2){const s=l.lastIndexOf(' ');if(ch!==' '&&s>l.length/2){out.push(l.slice(0,s));l=l.slice(s+1)+ch}else{out.push(l);l=ch.trim()}}else l+=ch}out.push(l)}return out};
+  const T=wrap(title,font(64,1)),R=rows.map(([h,t])=>[h,wrap(t,font(38))]);
+  const top=150+T.length*84+30;
+  cv.width=W;cv.height=top+60+R.reduce((s,r)=>s+56+r[1].length*58+44,0)+70;
+  x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);x.fillStyle='#14213d';x.fillRect(0,0,W,top);
+  x.textBaseline='top';x.fillStyle='#ffd23f';x.font=font(36,1);x.fillText(kind,pad,70);
+  x.fillStyle='#fff';x.font=font(64,1);T.forEach((l,i)=>x.fillText(l,pad,132+i*84));
+  let y=top+60;
+  for(const [h,ls] of R){x.fillStyle='#2547d0';x.font=font(34,1);x.fillText(h,pad,y);y+=56;x.fillStyle='#14213d';x.font=font(38);for(const l of ls){x.fillText(l,pad,y);y+=58}y+=44}
+  x.fillStyle='#5c677d';x.font=font(28);x.fillText('나의 전공, AI 플러스 · 바이브코딩 6교시',pad,cv.height-70);
+  return cv.toDataURL('image/png')}
+function saveCard(cert){
+  const app=v('title','나의 앱');let rows;
+  if(cert){const total=P.reduce((a,p)=>a+p.ck.length,0),done=P.reduce((a,p,i)=>a+p.ck.filter((c,n)=>db.ck['p'+i+'-'+n]).length,0);
+    rows=[['만든 앱','나는 말로 요청해 "'+app+'" 앱을 만들었습니다.'],['확인 항목',done+' / '+total+'개 완료'],['오늘의 소감',v('sh','다음에는 더 멋진 앱을 만들 거예요.')]]}
+  else rows=[['① 대상과 문제','sa'],['② 메시지와 실천','sb'],['③ 내가 고친 점','sc'],['④ 확인한 방법','sd'],['AI가 도와준 일','se'],['내 판단이 필요했던 순간','sf'],['다음에 고칠 한 가지','sg']].map(([h,k])=>[h,v(k,'')]).filter(r=>r[1]);
+  if(!rows.length){toast('위의 발표 카드를 한 칸이라도 써 주세요');return}
+  const name=cert?'수료카드':'발표카드',u=drawCard(cert?'바이브코딩 수료 카드':'발표 카드',cert?'수료를 축하합니다!':app,rows);
+  $('#shotImg').src=u;$('#shotImg').alt=name;$('#shot').hidden=false;
+  $('#shotMsg').textContent=name+' 그림입니다. 파일이 안 받아졌으면 그림을 길게 눌러 저장하세요.';
+  if(!inApp)saveFile(u,fileName()+'_'+name+'.png');
+  $('#shot').scrollIntoView({block:'start'});scrollBy(0,-70);toast(inApp?'그림을 길게 눌러 저장하세요':name+'를 내려받았어요')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;b.dataset.dl==='app'?saveApp():saveCard(b.dataset.dl==='cert')});
 
 const page=(title,color,body,js)=>`<!DOCTYPE html>
 <html lang="ko">

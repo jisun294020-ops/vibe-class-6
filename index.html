@@ -83,6 +83,40 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
   </div>
 </section>
 
+<section class="tab" id="t-video">
+  <div class="card"><h2>🎬 영서고 홍보영상 만들기</h2>
+    <p>자막과 사진을 정하면 AI에게 보낼 프롬프트가 완성됩니다. AI가 만든 앱에 사진을 넣고 <b>영상 파일</b>로 저장해요.</p>
+    <details class="how"><summary>50분 진행 순서 (누르면 접기·펴기)</summary><ol>
+      <li><b>10분 기획</b> 아래에서 주제를 고르고 자막을 우리 말로 고칩니다.</li>
+      <li><b>10분 촬영</b> 장면 순서대로 사진을 찍습니다. 얼굴보다 <b>장소, 물건, 손, 뒷모습</b>을 찍으세요.</li>
+      <li><b>10분 제작</b> 프롬프트를 복사해 제미나이에 보내고, 받은 코드를 [실행] 탭에서 실행합니다.</li>
+      <li><b>10분 고치기</b> 사진을 넣고 재생해 본 뒤, 한 번에 한 가지씩 고칩니다.</li>
+      <li><b>10분 저장·제출</b> 앱의 영상 저장 버튼을 누르고, 받은 영상을 게시판에 올립니다.</li></ol></details>
+  </div>
+  <div class="card"><h3>1. 영상 기획하기</h3>
+    <label class="f">주제 고르기</label><div class="row" style="margin:0" id="vtopics"></div>
+    <label class="f" for="v-t">영상 제목</label><input type="text" id="v-t" data-k="vt" placeholder="예: 영서고의 하루">
+    <label class="f" for="v-w">누가 볼 영상인가요</label><input type="text" id="v-w" data-k="vw" placeholder="예: 고등학교를 고르는 중학교 3학년">
+    <label class="f" for="v-g">꼭 전하고 싶은 한마디</label><input type="text" id="v-g" data-k="vg" placeholder="예: 직접 해 보며 배우는 학교예요">
+    <label class="f" for="v-s">장면별 자막 (한 줄에 한 장면, 4~6줄, 20자 이내)</label><textarea id="v-s" data-k="vs" rows="7" placeholder="영서고의 아침은 이렇게 시작됩니다&#10;내가 가장 좋아하는 장소"></textarea>
+    <label class="f" for="v-p">장면별로 찍을 사진 (자막과 같은 순서로 한 줄씩)</label><textarea id="v-p" data-k="vp" rows="7" placeholder="아침 교문&#10;도서관 창가"></textarea>
+    <label class="f" for="v-m">분위기</label><select id="v-m" data-k="vm"></select>
+    <label class="f" for="v-r">화면 모양</label><select id="v-r" data-k="vr"><option value="0">세로 (휴대폰·쇼츠)</option><option value="1">가로 (TV·유튜브)</option></select>
+    <label class="f" for="v-c">장면마다 몇 초</label><select id="v-c" data-k="vc"><option>3</option><option>4</option><option>5</option></select>
+    <p class="mu" id="vlen"></p>
+  </div>
+  <div class="card"><h3>2. 찍고 쓰기 전에 확인</h3><div id="vck"></div></div>
+  <div class="card"><h3>3. 완성된 프롬프트</h3><pre id="vprompt"></pre>
+    <div class="row"><button class="pri" id="vcopy">홍보영상 프롬프트 복사</button>
+    <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">제미나이 열기</a>
+    <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a><button data-go="run">[실행] 탭으로 가기</button></div>
+    <p class="mu">사진은 AI에게 보내지 않습니다. 코드를 실행한 뒤 앱 안에서 넣으세요.</p></div>
+  <div class="card"><h3>AI가 안 될 때: 예제 영상으로 시작하기</h3>
+    <p class="mu">위에 쓴 제목과 자막으로 바로 재생되는 예제입니다. 사진 넣기와 영상 저장도 됩니다.</p>
+    <button class="pri" style="width:100%" id="vsample">▶ 내 자막으로 예제 영상 만들기</button></div>
+  <div class="card"><h3>4. 고칠 때 쓰는 말</h3><div id="vfixes"></div></div>
+</section>
+
 <section class="tab" id="t-run">
   <div class="card">
     <h2>코드 붙여넣고 실행</h2>
@@ -102,7 +136,7 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
     <div class="row" id="versions"></div>
   </div>
   <div class="card" id="err"><h3 class="no">오류가 났어요</h3><pre id="errText"></pre><button class="pri" id="copyFix">고쳐달라는 말 복사</button></div>
-  <div id="view"><button id="closeFull">✕ 닫기</button><iframe id="frame" title="내 앱 미리보기" sandbox="allow-scripts allow-modals allow-forms"></iframe></div>
+  <div id="view"><button id="closeFull">✕ 닫기</button><iframe id="frame" title="내 앱 미리보기" sandbox="allow-scripts allow-modals allow-forms allow-downloads"></iframe></div>
   <div class="card" style="margin-top:12px"><h3>다 만들었나요?</h3>
     <button class="pri" style="width:100%" data-dl="app">⬇ 내 앱 내려받기 (HTML 파일)</button>
     <p class="mu">받은 파일을 크롬에서 열면 인터넷이 없어도 내 앱이 실행됩니다. 발표 카드와 수료 카드는 [발표·제출] 탭에서 받아요.</p></div>
@@ -151,6 +185,7 @@ iframe{width:100%;height:560px;border:2px solid var(--ink);border-radius:14px;ba
       <li><b>2교시</b> 프롬프트 예시 두 개를 AI에 넣어 결과를 비교합니다.</li>
       <li><b>3교시</b> "첫 앱 요청"을 복사해 모두 같은 앱을 만들어 봅니다. <b>[실행]</b> 탭의 사용 순서를 화면에 띄워 주세요.</li>
       <li><b>4교시</b> <b>[기획서]</b> 탭을 채우고 앱을 만듭니다. 목록에 없는 아이디어는 <b>직접 쓰기</b>를 누르게 하고, 주제를 못 정한 학생은 <b>유통경영과 앱 공작소</b>에서 시작하게 합니다.</li>
+      <li><b>중간 미션(4·5교시)</b> <b>[홍보영상]</b> 탭에서 영서고 홍보영상을 만듭니다. 50분이 걸리니 앱 만들기 대신 모둠 활동으로 하거나, 먼저 끝난 학생에게 줍니다. 학교 사진을 찍고 올려도 되는지 담당 선생님께 먼저 확인하세요.</li>
       <li><b>5교시</b> 버튼을 모두 눌러 보고, 짝의 의견을 받아 고친 뒤 <b>[발표·제출]</b> 탭의 발표 카드를 씁니다.</li>
       <li><b>6교시</b> 먼저 제출하고 발표합니다. <b>발표 시작</b>을 누르면 3분 동안 말할 차례가 화면에 나옵니다. 끝으로 수료 카드를 그림으로 내려받습니다.</li>
     </ol></details>
@@ -421,6 +456,7 @@ function showPeriod(i){
   if(p.extra)h+=`<div class="card"><h3>자료 열기</h3><div class="row">${LINKS[p.extra].map(l=>`<a class="btn" href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('')}</div></div>`;
   if(p.quiz)h+=`<div class="card"><h3>O/X 퀴즈</h3>${QUIZ.map((q,n)=>`<div class="q">${n+1}. ${q[0]}<div class="row"><button data-q="${n}" data-a="1">O</button><button data-q="${n}" data-a="0">X</button><span id="r${n}"></span></div></div>`).join('')}</div>`;
   if(p.prompts)h+=`<div class="card"><h3>프롬프트 예시</h3>${p.prompts.map((x,n)=>`<b>${x[0]}</b><pre>${esc(x[1])}</pre><button data-p="${n}">복사</button><br><br>`).join('')}</div>`;
+  if(i===3||i===4)h+=`<div class="card"><h3>🎬 중간 미션: 영서고 홍보영상 (50분)</h3><p>모둠으로 함께 만들거나, 앱을 먼저 끝낸 사람이 도전해요.</p><button class="pri" data-go="video">홍보영상 만들러 가기</button></div>`;
   if(!long())h+=`<div class="card"><h3>시간이 남으면 (+10분)</h3><p>${MORE[i]}</p></div>`;
   h+=`<div class="card"><h3>확인하기</h3>${checks(p.ck,'p'+i)}</div>`;
   $('#lesson').innerHTML=h;resetTimer();
@@ -460,10 +496,11 @@ $('#periods').innerHTML=P.map((_,i)=>`<button data-i="${i}">${i+1}교시</button
 $('#periods').onclick=e=>{if(e.target.dataset.i!==undefined)showPeriod(+e.target.dataset.i)};
 
 /* ---------- 탭 ---------- */
-const TABS=[['lesson','수업'],['plan','기획서'],['run','실행'],['show','발표·제출'],['teacher','강사용']];
+const TABS=[['lesson','수업'],['plan','기획서'],['video','홍보영상'],['run','실행'],['show','발표·제출'],['teacher','강사용']];
 $('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 function tab(id){$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+id));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));window.scrollTo(0,0)}
 $('#nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.go)tab(e.target.dataset.go)});
 /* 학생용 링크(?view=student)에서는 [강사용] 탭을 숨긴다 */
 let student=new URLSearchParams(location.search).get('view')==='student';
 try{student?sessionStorage.setItem('vibe6student','1'):student=sessionStorage.getItem('vibe6student')==='1'}catch(e){}
@@ -497,8 +534,8 @@ ${v('feat','(기능 3가지)')}
 - 개인정보를 입력받지 않기
 - 설명은 3줄 이하, 생략 없이 전체 코드를 하나의 코드 블록으로 주기`;
 }
-function fill(){$$('[data-k]').forEach(el=>el.value=db[el.dataset.k]||'');drawIdea();buildPrompt()}
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){db[k]=e.target.value;keep();buildPrompt()}});
+function fill(){$$('[data-k]').forEach(el=>el.value=db[el.dataset.k]||'');drawIdea();buildPrompt();buildVideo()}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){db[k]=e.target.value;keep();buildPrompt();buildVideo()}});
 $('#ideas').onclick=e=>{const i=e.target.dataset.idea;if(i===undefined)return;
   if(i==='own'){ /* 예시 글은 비우고, 학생이 직접 쓴 글은 남긴다 */
     if(db.pick!=='own')Object.keys(IDEAS[0][1]).forEach(k=>{if(IDEAS.some(x=>x[1][k]===db[k]))db[k]=''});
@@ -535,7 +572,7 @@ $('#save').onclick=()=>{const c=$('#code').value.trim();if(!c){toast('저장할 
 $('#versions').onclick=e=>{const i=e.target.dataset.v;if(i!==undefined){$('#code').value=db.ver[i].c;run()}};
 /* ---------- 결과물 내려받기 ---------- */
 const inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV| Line\//i.test(navigator.userAgent);
-function fileName(c){const t=(String(c||'').match(/<title>([^<]*)/i)||[])[1];return v('title',(t||'').trim()||'my-app').replace(/[\\/:*?"<>|\n]/g,'').trim().slice(0,40)||'my-app'}
+function fileName(c){const t=(String(c||'').match(/<title>([^<]*)/i)||[])[1];return ((t||'').trim()||v('title','my-app')).replace(/[\\/:*?"<>|\n]/g,'').trim().slice(0,40)||'my-app'}
 function saveFile(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function saveApp(){
   const c=extract($('#code').value);if(!c){toast('[실행] 탭에 내 앱 코드를 먼저 넣어 주세요');return}
@@ -656,13 +693,230 @@ function hit(){
   score++; out.textContent = score;
 }`)]];
 $('#samples').innerHTML=SAMPLES.map((s,i)=>`<button data-s="${i}">${s[0]}</button>`).join('');
-function loadSample(i){const now=$('#code').value.trim();
-  if(now&&!SAMPLES.some(s=>s[1]===now)&&!confirm('지금 코드를 예제로 바꿀까요? (필요하면 먼저 버전 저장)'))return false;
-  $('#code').value=SAMPLES[i][1];run();return true}
+function loadSample(i){return putCode(SAMPLES[i][1])}
+function putCode(c){const now=$('#code').value.trim();
+  if(now&&now!==db.made&&!SAMPLES.some(s=>s[1]===now)&&!confirm('지금 코드를 예제로 바꿀까요? (필요하면 먼저 버전 저장)'))return false;
+  $('#code').value=c;run();return true}
 $('#samples').onclick=e=>{const i=e.target.dataset.s;if(i!==undefined)loadSample(i)};
 const FIXES=['휴대폰 화면에서 글자와 버튼을 더 크게 해 줘.','버튼을 눌러도 반응이 없어. 원인을 찾아 고쳐 줘.','문제(항목)를 5개 더 추가해 줘.','색과 디자인을 더 세련되게 바꿔 줘. 기능은 그대로 둬.','처음으로 돌아가는 버튼을 추가해 줘.'];
 $('#fixes').innerHTML=FIXES.map((f,i)=>`<div class="row"><button data-f="${i}">복사</button><span style="flex:1">${f}</span></div>`).join('');
 $('#fixes').onclick=e=>{const i=e.target.dataset.f;if(i!==undefined)copy(FIXES[i]+' 생략 없이 전체 코드를 다시 줘.')};
+
+/* ---------- 홍보영상 ---------- */
+const MOODS=[['밝고 활기찬 (파랑·노랑)','#1d4ed8','#38bdf8','#ffd23f'],['차분하고 믿음직한 (남색·하늘)','#0f1f4b','#33508f','#9bd3ff'],['따뜻하고 정겨운 (주황·크림)','#b4441a','#f0923b','#fff0c9'],['세련된 (보라·분홍)','#43208a','#b0408f','#ffd6ec']];
+const TOPICS=[
+['영서고의 하루',{vt:'영서고의 하루',vw:'고등학교를 고르는 중학교 3학년',vg:'우리 학교의 하루를 직접 보여 줄게요',vs:'영서고, 어떤 학교일까?\n아침, 교문에서 시작되는 하루\n듣기만 하지 않고 직접 해 봐요\n가장 기다리는 점심시간\n내가 제일 좋아하는 장소\n영서고에서 만나요!',vp:'학교 건물 전체\n아침 교문\n수업 도구나 실습하는 손\n급식실 가는 복도\n내가 좋아하는 장소\n하늘과 운동장'}],
+['유통경영과 소개',{vt:'물건이 내 손에 오기까지',vw:'유통경영과가 궁금한 중학생',vg:'장사가 아니라 흐름을 배우는 학과예요',vs:'이 과자, 어떻게 여기까지 왔을까?\n물건이 오는 길을 배웁니다\n고르고, 진열하고, 알리고\n가격과 이익도 직접 계산해요\n언젠가 열고 싶은 나의 가게\n영서고 유통경영과에서 만나요!',vp:'과자나 음료 하나\n상자나 바코드\n상품을 진열하는 손\n계산기와 공책\n내가 그린 가게 그림\n교실이나 실습실'}],
+['신입생 환영',{vt:'신입생에게 보내는 영상',vw:'내년에 입학할 후배',vg:'처음엔 낯설어도 금방 괜찮아져요',vs:'후배야, 입학을 축하해!\n처음엔 나도 길을 헤맸어\n모르는 건 선배에게 물어봐\n여기는 꼭 가 봐, 추천 장소\n너만의 이야기를 만들어 봐\n영서고에서 기다릴게!',vp:'교문\n학교 안내판이나 복도\n친구들의 뒷모습\n추천하는 장소\n빈 책상과 노트\n손 흔드는 뒷모습'}]];
+const VK=['vt','vw','vg','vs','vp'];
+db.vm=db.vm||'0';db.vr=db.vr||'0';db.vc=db.vc||'4';
+if(!db.vs&&!db.vpick){Object.assign(db,TOPICS[0][1],{vpick:'0'})}
+$('#v-m').innerHTML=MOODS.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+$('#vtopics').innerHTML=TOPICS.map((t,i)=>`<button data-vt="${i}">${t[0]}</button>`).join('')+'<button data-vt="own">✏️ 직접 쓰기</button>';
+$('#vtopics').onclick=e=>{const i=e.target.dataset.vt;if(i===undefined)return;
+  const mine=VK.some(k=>db[k]&&!TOPICS.some(t=>t[1][k]===db[k]));
+  if(i==='own'){VK.forEach(k=>{if(TOPICS.some(t=>t[1][k]===db[k]))db[k]=''});db.vpick='own';keep();fill();$('#v-t').focus();return}
+  if(mine&&!confirm('지금 쓴 영상 기획을 예시로 바꿀까요?'))return;
+  Object.assign(db,TOPICS[i][1],{vpick:i});keep();fill()};
+$('#vck').innerHTML=checks(['얼굴, 이름표, 전화번호가 사진에 나오지 않는다. 나온다면 본인에게 써도 되는지 물어봤다','자막 내용이 사실이다. 숫자나 수상 실적은 학교 홈페이지나 선생님께 확인했다','다른 사람의 사진, 유행하는 노래, 캐릭터를 쓰지 않았다','학교 밖이나 SNS에 올리기 전에 선생님께 먼저 보여 드린다'],'video');
+const lines=k=>(db[k]||'').split('\n').map(s=>s.trim()).filter(Boolean);
+function buildVideo(){
+  $$('#vtopics button').forEach(b=>b.classList.toggle('pri',b.dataset.vt===db.vpick));
+  const s=lines('vs'),p=lines('vp'),sec=+db.vc||4,wide=db.vr==='1';
+  $('#vlen').textContent=s.length?`장면 ${s.length}개 × ${sec}초 = 모두 ${s.length*sec}초짜리 영상입니다.${s.length>8?' 조금 길어요. 6장면 정도로 줄여 보세요.':''}`:'자막을 한 줄 이상 써 주세요.';
+  $('#vprompt').textContent=`너는 고등학생과 함께 학교 홍보영상을 만드는 웹 개발자야. 재생하면 영상처럼 장면이 넘어가고, 영상 파일로 저장할 수 있는 앱을 만들어 줘.
+
+[영상 제목] ${v('vt','영서고 홍보영상')}
+[학교] 영서고등학교
+[볼 사람] ${v('vw','중학생')}
+[꼭 전할 말] ${v('vg','(전하고 싶은 한마디)')}
+[분위기] ${MOODS[+db.vm||0][0]}
+[화면] ${wide?'가로 1280×720':'세로 720×1280'}
+[길이] 장면 ${s.length||'(  )'}개, 장면마다 ${sec}초
+
+[장면]
+${s.map((x,i)=>`${i+1}. 자막: "${x}"${p[i]?` / 넣을 사진: ${p[i]}`:''}`).join('\n')||'(장면별 자막)'}
+
+[기능]
+1. 재생 버튼: canvas에 장면을 차례로 그리기. 자막은 부드럽게 나타나고, 사진은 천천히 커지기
+2. 사진 넣기 버튼: 내 기기에서 사진 여러 장을 골라 장면 순서대로 배경에 넣기. 사진이 없는 장면은 색 배경으로 보여 주기
+3. 영상 저장 버튼: canvas.captureStream과 MediaRecorder로 처음부터 끝까지 녹화하기. 끝나면 "영상 파일 받기" 링크 보여 주기. mp4가 되면 mp4, 안 되면 webm으로 저장
+4. 배경음악: Web Audio로 직접 만든 잔잔하고 밝은 멜로디. 저장한 영상에도 소리 넣기
+
+[조건]
+- HTML 파일 하나에 CSS와 자바스크립트를 모두 넣기
+- 외부 라이브러리, 외부 이미지, 외부 음악, 로그인, 서버는 쓰지 않기
+- 사진은 FileReader로 읽고 어디로도 보내지 않기
+- 자막은 위에 쓴 글만 쓰기. 학교 정보, 숫자, 수상 실적, 학교 로고를 지어내지 않기
+- 자막은 크게, 두 줄 이하로, 사진 위에서도 잘 보이게 어두운 막 깔기
+- 장면 자막과 시간은 코드 맨 위에 모아서 내가 쉽게 바꾸게 하기
+- 휴대폰에서도 화면 안에 다 보이게 하기
+- 설명은 3줄 이하, 생략 없이 전체 코드를 하나의 코드 블록으로 주기`}
+$('#vcopy').onclick=()=>lines('vs').length?copy($('#vprompt').textContent):toast('장면별 자막을 먼저 써 주세요');
+const VFIX=['자막이 잘 안 보여. 글자를 더 크게 하고 뒤에 어두운 막을 더 진하게 깔아 줘.','장면이 바뀔 때 앞 장면이 서서히 사라지고 다음 장면이 나타나게 해 줘.','사진이 옆으로 늘어나 보여. 비율은 그대로 두고 화면을 꽉 채우게 잘라 줘.','마지막 장면에 영상 제목을 크게 넣고 2초 더 보여 줘.','배경음악을 더 조용하고 밝게 바꿔 줘. 유명한 노래와 비슷하지 않게 해 줘.','영상 저장이 안 돼. 이 브라우저에서 되는 형식을 먼저 확인하고, 안 되면 화면 녹화를 하라고 알려 줘.'];
+$('#vfixes').innerHTML=VFIX.map((x,i)=>`<div class="row"><button data-vf="${i}">복사</button><span style="flex:1">${x}</span></div>`).join('');
+$('#vfixes').onclick=e=>{const i=e.target.dataset.vf;if(i!==undefined)copy(VFIX[i]+' 다른 기능은 그대로 두고, 생략 없이 전체 코드를 다시 줘.')};
+function promoCode(){
+  const wide=db.vr==='1',m=MOODS[+db.vm||0],js=x=>JSON.stringify(x).replace(/</g,'\\u003c');
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(v('vt','영서고 홍보영상'))}</title>
+<style>
+body{margin:0;padding:12px;box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:10px;background:#111827;color:#fff;font-family:sans-serif;text-align:center}
+canvas,video{max-width:100%;max-height:68vh;border-radius:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button,label,a{font:bold 16px sans-serif;padding:12px 16px;border:0;border-radius:12px;background:#fff;color:#111827;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.4}
+a{background:#ffd23f;display:inline-block}
+#file{display:none}
+p{margin:0;font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="row">
+<button id="play" onclick="start(false)">▶ 재생</button>
+<label>＋ 사진 넣기<input id="file" type="file" accept="image/*" multiple></label>
+<button id="save" onclick="start(true)">● 영상 저장</button>
+</div>
+<div id="done"></div>
+<p id="msg">사진은 고른 순서대로 장면에 들어가요. 사진은 이 기기 밖으로 나가지 않아요.</p>
+<script>
+// ★ 여기 글자와 시간을 바꾸면 영상이 바뀌어요
+const title = ${js(v('vt','영서고 홍보영상'))};
+const scenes = [
+${lines('vs').map(x=>'  '+js(x)).join(',\n')}
+];
+const SEC = ${+db.vc||4};                       // 장면마다 몇 초
+const W = ${wide?1280:720}, H = ${wide?720:1280};            // 화면 크기
+const C1 = '${m[1]}', C2 = '${m[2]}', POINT = '${m[3]}';   // 색
+
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+const msg = document.getElementById('msg');
+cv.width = W; cv.height = H;
+let photos = [], busy = false;
+
+// 글자가 길면 줄을 나눠요
+function wrap(text, max){
+  const out = []; let line = '';
+  for(const word of text.split(' ')){
+    if(line && c.measureText(line + ' ' + word).width > max){ out.push(line); line = word; }
+    else line = line ? line + ' ' + word : word;
+  }
+  out.push(line);
+  return out;
+}
+// t초일 때의 화면을 그려요
+function draw(t){
+  const i = Math.min(scenes.length - 1, Math.floor(t / SEC));
+  const s = t - i * SEC;
+  const g = c.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, i % 2 ? C2 : C1); g.addColorStop(1, i % 2 ? C1 : C2);
+  c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const img = photos[i];
+  if(img){
+    const k = Math.max(W / img.width, H / img.height) * (1 + 0.1 * s / SEC);
+    c.drawImage(img, (W - img.width * k) / 2, (H - img.height * k) / 2, img.width * k, img.height * k);
+    c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, H);
+  } else {
+    c.fillStyle = '#fff'; c.globalAlpha = 0.12;
+    for(let n = 0; n < 5; n++){
+      c.beginPath();
+      c.arc(W * (0.1 + n * 0.22), H * (0.2 + 0.6 * ((n * 0.37 + t * 0.03) % 1)), 60 + n * 28, 0, 7);
+      c.fill();
+    }
+  }
+  const a = Math.min(1, s / 0.6, i < scenes.length - 1 ? (SEC - s) / 0.3 : 1);
+  c.globalAlpha = Math.max(0, a);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = POINT; c.font = 'bold 32px sans-serif';
+  c.fillText(title, W / 2, 90, W - 80);
+  c.fillStyle = '#fff'; c.font = 'bold 72px sans-serif';
+  const ls = wrap(scenes[i], W - 110);
+  ls.forEach(function(l, n){ c.fillText(l, W / 2, H / 2 + (n - (ls.length - 1) / 2) * 96 + (1 - Math.min(1, s / 0.6)) * 40, W - 80); });
+  c.globalAlpha = 1;
+  c.fillStyle = POINT; c.fillRect(0, H - 12, W * t / (scenes.length * SEC), 12);
+}
+// 간단한 멜로디를 직접 만들어요
+function music(ac, out, total){
+  const chords = [[262,330,392,523],[247,294,392,494],[220,262,330,440],[175,262,349,440]];
+  const t0 = ac.currentTime + 0.05;
+  for(let n = 0; n * 0.3 < total - 0.6; n++){
+    const o = ac.createOscillator(), g = ac.createGain(), t = t0 + n * 0.3;
+    o.type = 'triangle';
+    o.frequency.value = chords[Math.floor(n / 8) % 4][[0,2,1,3,2,1,3,2][n % 8]];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.6);
+  }
+}
+function lock(on){ busy = on; ['play','save','file'].forEach(function(id){ document.getElementById(id).disabled = on; }); }
+async function start(save){
+  if(busy) return;
+  if(save && (!cv.captureStream || !window.MediaRecorder)){
+    msg.textContent = '이 브라우저는 영상 저장이 안 돼요. 휴대폰의 화면 녹화를 켜고 재생을 눌러 주세요.'; return;
+  }
+  lock(true);
+  const total = scenes.length * SEC;
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const out = ac.createGain(); out.connect(ac.destination);
+  await ac.resume();
+  let rec = null;
+  if(save){
+    const stream = cv.captureStream(30), dest = ac.createMediaStreamDestination(), parts = [];
+    out.connect(dest); stream.addTrack(dest.stream.getAudioTracks()[0]);
+    const type = ['video/mp4;codecs=avc1.64003E,mp4a.40.2','video/mp4','video/webm'].find(function(x){ return MediaRecorder.isTypeSupported(x); });
+    rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4000000 });
+    rec.ondataavailable = function(e){ if(e.data.size) parts.push(e.data); };
+    rec.onstop = function(){
+      const url = URL.createObjectURL(new Blob(parts, { type: type.split(';')[0] }));
+      const ext = type.indexOf('mp4') > 0 ? 'mp4' : 'webm', box = document.getElementById('done');
+      box.innerHTML = '<a>⬇ 영상 파일 받기 (' + ext + ')</a>';
+      const link = box.firstChild; link.href = url; link.download = '영서고_홍보영상.' + ext;
+      msg.textContent = '영상이 완성됐어요. 노란 버튼을 눌러 받으세요.';
+      link.scrollIntoView({ block: 'center' });
+    };
+    document.getElementById('done').innerHTML = '';
+    draw(0); rec.start();
+  }
+  msg.textContent = save ? '영상을 만드는 중이에요. ' + total + '초 동안 이 화면을 켜 두세요.' : '재생 중이에요';
+  music(ac, out, total);
+  const begin = performance.now();
+  (function loop(){
+    const t = Math.min(total, (performance.now() - begin) / 1000);
+    draw(Math.min(t, total - 0.01));
+    if(t < total){ requestAnimationFrame(loop); return; }
+    msg.textContent = '끝! 사진이나 자막을 바꿔 다시 재생해 보세요.';
+    if(rec) rec.stop();
+    setTimeout(function(){ ac.close(); lock(false); }, 300);
+  })();
+}
+document.getElementById('file').onchange = function(e){
+  const files = Array.from(e.target.files).slice(0, scenes.length);
+  if(!files.length) return;
+  photos = [];
+  files.forEach(function(f, n){
+    const r = new FileReader();
+    r.onload = function(){
+      const img = new Image();
+      img.onload = function(){ photos[n] = img; if(!busy) draw(1); };
+      img.onerror = function(){ msg.textContent = (n + 1) + '번째 사진을 열 수 없어요. 다른 사진으로 바꿔 주세요.'; };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  });
+  msg.textContent = '사진 ' + files.length + '장을 넣었어요. 재생을 눌러 보세요.';
+};
+draw(1);
+<\/script>
+</body>
+</html>`}
+$('#vsample').onclick=()=>{if(!lines('vs').length){toast('장면별 자막을 먼저 써 주세요');return}
+  const c=promoCode();if(putCode(c)){db.made=c;keep();tab('run');goFull()}};
 
 /* ---------- 발표·제출 ---------- */
 const PARTS=[['① 대상과 문제',30],['② 메시지와 실천',45],['③ 내가 고친 점',60],['④ 확인한 방법',45]];

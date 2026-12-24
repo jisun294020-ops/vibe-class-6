@@ -228,6 +228,12 @@ function copy(t){
   navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('복사했어요'),old):old();
 }
 
+/* 브라우저가 옛 화면을 보여 주면 새 버전으로 한 번만 다시 연다. 앱을 고쳐 올릴 때 VER도 바꾼다 */
+const VER='20261224-1';
+if(location.protocol.startsWith('http'))fetch(location.href,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{
+  const n=(t.match(/const VER='([^']+)'/)||[])[1];
+  if(n&&n!==VER&&sessionStorage.getItem('vibe6up')!==n){sessionStorage.setItem('vibe6up',n);location.reload()}}).catch(()=>{});
+
 /* ---------- 수업 ---------- */
 const P=[
 {t:'AI 윤리와 저작권',goal:'AI를 안전하고 정직하게 쓰는 기준을 말할 수 있다.',
